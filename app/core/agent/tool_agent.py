@@ -1,8 +1,6 @@
 """
 文件名: tool_agent.py
 功能: 工具调用 Agent，使用 LangGraph 预构建 Agent（基于开源框架）
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import List, Dict, Any, Iterator, Union

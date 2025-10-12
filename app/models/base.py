@@ -1,8 +1,6 @@
 """
 文件名: base.py
 功能: 数据模型基类，提供通用字段和方法
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from datetime import datetime

@@ -1,8 +1,6 @@
 """
 文件名: manager.py
 功能: 工具管理器，负责工具的注册、查询和执行
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import Dict, List, Any, Optional

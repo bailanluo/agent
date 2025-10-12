@@ -1,8 +1,6 @@
 """
 文件名: wrapper.py
 功能: MCP 工具包装器
-作者: Agent Team
-创建时间: 2025-10-12
 
 将 MCP 工具包装成 AgentTool
 """

@@ -1,8 +1,6 @@
 """
 文件名: base.py
 功能: 工具基类，定义统一的工具接口（基于 LangChain Tool）
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from abc import ABC, abstractmethod

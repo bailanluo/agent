@@ -1,8 +1,6 @@
 """
 文件名: __init__.py
 功能: 数据模型包，导出所有模型和数据库工具
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from app.models.database import (

@@ -1,8 +1,6 @@
 """
 文件名: helpers.py
 功能: 辅助工具函数集合
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from datetime import datetime

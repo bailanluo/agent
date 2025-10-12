@@ -1,8 +1,6 @@
 """
 文件名: database.py
 功能: 数据库连接和会话管理
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import Generator

@@ -1,8 +1,6 @@
 """
 文件名: simple_agent.py
 功能: 简单 Agent，直接调用 LLM（无工具）
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import List, Dict, Any, Iterator, Union

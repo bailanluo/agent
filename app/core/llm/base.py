@@ -1,8 +1,6 @@
 """
 文件名: base.py
 功能: LLM 基类接口，定义统一的 LLM 调用规范
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from abc import ABC, abstractmethod

@@ -1,8 +1,6 @@
 """
 文件名: test_mcp_integration.py
 功能: 测试 MCP 工具集成
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 import sys

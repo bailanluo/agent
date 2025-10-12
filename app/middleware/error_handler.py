@@ -1,8 +1,6 @@
 """
 文件名: error_handler.py
 功能: 全局异常处理中间件
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from fastapi import Request

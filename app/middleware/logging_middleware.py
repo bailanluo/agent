@@ -1,8 +1,6 @@
 """
 文件名: logging_middleware.py
 功能: 请求日志中间件，记录所有 HTTP 请求
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 import time

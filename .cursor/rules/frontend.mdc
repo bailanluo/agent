@@ -1,0 +1,431 @@
+---
+globs: *.html,*.css,*.js
+description: 前端代码规范（HTML/CSS/JavaScript）
+---
+
+# 前端代码规范
+
+本规则适用于 `web/` 目录下的所有前端文件。
+
+## 目录结构
+
+```
+web/
+├── static/              # 静态资源
+│   ├── css/            # 样式文件
+│   │   └── chat.css   # 聊天界面样式
+│   └── js/             # JavaScript 文件
+│       └── chat.js    # 聊天界面逻辑
+└── templates/          # HTML 模板
+    └── chat.html      # 聊天界面模板
+```
+
+## HTML 规范
+
+### 基本结构
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面标题 - Agent 系统</title>
+    <link rel="stylesheet" href="/static/css/chat.css">
+</head>
+<body>
+    <!-- 页面内容 -->
+    
+    <script src="/static/js/chat.js"></script>
+</body>
+</html>
+```
+
+### 命名规范
+- **ID**: camelCase (如 `conversationList`, `sendButton`)
+- **Class**: kebab-case (如 `message-container`, `user-message`)
+
+## CSS 规范
+
+### 文件组织
+
+```css
+/* ==========================================================================
+   聊天界面样式
+   ========================================================================== */
+
+/* 1. 全局样式 */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Microsoft YaHei', sans-serif;
+}
+
+/* 2. 布局样式 */
+.container {
+    display: flex;
+}
+
+/* 3. 组件样式 */
+.message-container {
+    /* ... */
+}
+
+/* 4. 状态样式 */
+.message-container.loading {
+    /* ... */
+}
+
+/* 5. 响应式样式 */
+@media (max-width: 768px) {
+    /* ... */
+}
+```
+
+### 命名规范
+- 使用 BEM 命名法（Block Element Modifier）
+- 语义化命名，描述功能而非外观
+
+```css
+/* Block */
+.message-container { }
+
+/* Element */
+.message-container__header { }
+.message-container__content { }
+
+/* Modifier */
+.message-container--user { }
+.message-container--assistant { }
+```
+
+## JavaScript 规范
+
+### 文件结构
+
+```javascript
+// ========================================
+// 聊天界面主脚本
+// 功能：处理消息发送、接收、显示等
+// ========================================
+
+// 1. 配置常量
+const API_BASE_URL = '/api/v1';
+const DEFAULT_CONVERSATION_ID = 1;
+
+// 2. 全局变量
+let currentConversationId = DEFAULT_CONVERSATION_ID;
+let isStreaming = false;
+
+// 3. DOM 元素引用
+const messagesContainer = document.getElementById('messagesContainer');
+const messageInput = document.getElementById('messageInput');
+const sendButton = document.getElementById('sendButton');
+
+// 4. 初始化函数
+function init() {
+    // 初始化逻辑
+}
+
+// 5. 核心功能函数
+function sendMessage() {
+    // 发送消息逻辑
+}
+
+function displayMessage(message) {
+    // 显示消息逻辑
+}
+
+// 6. 工具函数
+function formatTime(timestamp) {
+    // 格式化时间
+}
+
+// 7. 事件监听器
+sendButton.addEventListener('click', sendMessage);
+
+// 8. 启动
+document.addEventListener('DOMContentLoaded', init);
+```
+
+### 命名规范
+- **变量**: camelCase (如 `currentConversationId`, `messageInput`)
+- **常量**: UPPER_SNAKE_CASE (如 `API_BASE_URL`)
+- **函数**: camelCase (如 `sendMessage`, `formatTime`)
+- **类**: PascalCase (如 `MessageHandler`)
+
+### 函数注释
+
+```javascript
+/**
+ * 发送消息到服务器
+ * 
+ * @param {string} content - 消息内容
+ * @param {number} conversationId - 会话 ID
+ * @param {boolean} streaming - 是否使用流式输出
+ * @returns {Promise<void>}
+ */
+async function sendMessage(content, conversationId, streaming = false) {
+    // 实现
+}
+```
+
+### 异步处理
+
+使用 async/await 而不是 Promise 链：
+
+```javascript
+// ✅ 好的写法
+async function loadConversation(conversationId) {
+    try {
+        const response = await fetch(`/api/v1/conversations/${conversationId}`);
+        const data = await response.json();
+        displayConversation(data);
+    } catch (error) {
+        console.error('加载会话失败:', error);
+        showError('加载失败，请重试');
+    }
+}
+
+// ❌ 避免的写法
+function loadConversation(conversationId) {
+    fetch(`/api/v1/conversations/${conversationId}`)
+        .then(response => response.json())
+        .then(data => displayConversation(data))
+        .catch(error => console.error(error));
+}
+```
+
+### 错误处理
+
+```javascript
+try {
+    const response = await fetch(url, options);
+    
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    return data;
+    
+} catch (error) {
+    console.error('请求失败:', error);
+    showNotification('操作失败，请重试', 'error');
+    throw error;
+}
+```
+
+### SSE (Server-Sent Events) 处理
+
+```javascript
+/**
+ * 使用 SSE 发送流式消息
+ * 
+ * @param {string} content - 消息内容
+ */
+async function sendMessageStream(content) {
+    const eventSource = new EventSource(
+        `/api/v1/chat/stream?content=${encodeURIComponent(content)}`
+    );
+    
+    // 消息处理
+    eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.done) {
+            eventSource.close();
+        } else {
+            appendToMessage(data.content);
+        }
+    };
+    
+    // 错误处理
+    eventSource.onerror = (error) => {
+        console.error('SSE 错误:', error);
+        eventSource.close();
+        showError('连接中断，请重试');
+    };
+}
+```
+
+### 调试日志
+
+在开发环境中使用详细的日志：
+
+```javascript
+// 开发环境日志
+console.log('[DEBUG] 发送消息:', {
+    content: content,
+    conversationId: conversationId,
+    streaming: isStreaming
+});
+
+// 生产环境可以关闭或使用条件日志
+const DEBUG = true;  // 可从配置中读取
+if (DEBUG) {
+    console.log('[DEBUG] ...', data);
+}
+```
+
+## API 调用规范
+
+### 统一的 API 调用函数
+
+```javascript
+/**
+ * 统一的 API 调用函数
+ * 
+ * @param {string} endpoint - API 端点
+ * @param {Object} options - fetch 选项
+ * @returns {Promise<Object>} API 响应数据
+ */
+async function apiCall(endpoint, options = {}) {
+    const url = `${API_BASE_URL}${endpoint}`;
+    
+    const defaultOptions = {
+        headers: {
+            'Content-Type': 'application/json',
+        },
+    };
+    
+    try {
+        const response = await fetch(url, {
+            ...defaultOptions,
+            ...options
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        return data;
+        
+    } catch (error) {
+        console.error('API 调用失败:', error);
+        throw error;
+    }
+}
+
+// 使用示例
+const conversations = await apiCall('/conversations');
+const message = await apiCall('/chat/send', {
+    method: 'POST',
+    body: JSON.stringify({ content: 'Hello' })
+});
+```
+
+## 用户体验规范
+
+### 加载状态
+
+```javascript
+// 显示加载状态
+function showLoading() {
+    sendButton.disabled = true;
+    sendButton.textContent = '发送中...';
+}
+
+// 隐藏加载状态
+function hideLoading() {
+    sendButton.disabled = false;
+    sendButton.textContent = '发送';
+}
+```
+
+### 错误提示
+
+```javascript
+/**
+ * 显示通知消息
+ * 
+ * @param {string} message - 消息内容
+ * @param {string} type - 消息类型 (success/error/warning/info)
+ */
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification--${type}`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+```
+
+### 输入验证
+
+```javascript
+function validateInput(content) {
+    if (!content || content.trim() === '') {
+        showNotification('请输入消息内容', 'warning');
+        return false;
+    }
+    
+    if (content.length > 2000) {
+        showNotification('消息内容过长（最多2000字）', 'warning');
+        return false;
+    }
+    
+    return true;
+}
+```
+
+## 性能优化
+
+### 防抖和节流
+
+```javascript
+/**
+ * 防抖函数
+ */
+function debounce(func, wait) {
+    let timeout;
+    return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+}
+
+/**
+ * 节流函数
+ */
+function throttle(func, limit) {
+    let inThrottle;
+    return function(...args) {
+        if (!inThrottle) {
+            func.apply(this, args);
+            inThrottle = true;
+            setTimeout(() => inThrottle = false, limit);
+        }
+    };
+}
+
+// 使用
+const debouncedSearch = debounce(searchFunction, 300);
+input.addEventListener('input', debouncedSearch);
+```
+
+### DOM 操作优化
+
+```javascript
+// ✅ 好的写法：批量更新
+const fragment = document.createDocumentFragment();
+messages.forEach(msg => {
+    const div = createMessageElement(msg);
+    fragment.appendChild(div);
+});
+container.appendChild(fragment);
+
+// ❌ 避免的写法：逐个添加
+messages.forEach(msg => {
+    const div = createMessageElement(msg);
+    container.appendChild(div);  // 触发多次重排
+});
+```
+
+---
+
+**遵循这些规范，提供良好的用户体验！**

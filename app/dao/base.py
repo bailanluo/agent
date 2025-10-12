@@ -1,8 +1,6 @@
 """
 文件名: base.py
 功能: DAO 基类，提供通用的 CRUD 操作
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import Generic, TypeVar, Type, List, Optional, Any, Dict

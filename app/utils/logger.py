@@ -1,8 +1,6 @@
 """
 文件名: logger.py
 功能: 统一的日志系统，提供中文友好的日志输出
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 import logging

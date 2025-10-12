@@ -1,8 +1,6 @@
 """
 文件名: health.py
 功能: 健康检查接口
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from datetime import datetime

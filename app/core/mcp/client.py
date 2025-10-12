@@ -1,8 +1,6 @@
 """
 文件名: client.py
 功能: MCP 客户端，用于连接和调用 MCP 服务器
-作者: Agent Team
-创建时间: 2025-10-12
 
 MCP (Model Context Protocol) 客户端实现
 支持：

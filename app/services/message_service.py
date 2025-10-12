@@ -1,8 +1,6 @@
 """
 文件名: message_service.py
 功能: 消息管理服务，负责消息相关的业务逻辑
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import List, Optional

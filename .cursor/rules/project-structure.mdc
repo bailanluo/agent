@@ -1,0 +1,230 @@
+---
+alwaysApply: true
+description: Agent 项目的文件结构和代码组织规范
+---
+
+# Agent 项目结构指南
+
+本项目是一个基于 FastAPI + LangGraph 的智能 Agent 系统，具备对话管理、工具调用、MCP 集成等功能。
+
+## 核心目录结构
+
+```
+F:\practice\Python\customer\
+├── app/                          # 主应用代码
+│   ├── main.py                   # FastAPI 应用入口
+│   ├── api/                      # API 路由层
+│   │   ├── deps.py              # 依赖注入（数据库会话、LLM 实例）
+│   │   └── v1/                  # API v1 版本
+│   │       ├── chat.py          # 对话接口（流式/非流式）
+│   │       ├── conversation.py  # 会话管理 CRUD
+│   │       ├── message.py       # 消息查询接口
+│   │       └── health.py        # 健康检查接口
+│   ├── core/                    # 核心功能模块
+│   │   ├── agent/              # Agent 实现
+│   │   │   ├── base.py         # Agent 基类接口
+│   │   │   ├── simple_agent.py # 简单对话 Agent
+│   │   │   └── tool_agent.py   # LangGraph 工具 Agent ⭐
+│   │   ├── llm/                # LLM 适配器
+│   │   │   ├── base.py         # LLM 基类接口
+│   │   │   ├── deepseek.py     # DeepSeek 适配器
+│   │   │   └── factory.py      # LLM 工厂
+│   │   ├── memory/             # 记忆管理
+│   │   │   └── context_builder.py  # 上下文构建器
+│   │   └── mcp/                # MCP 工具集成 ⭐
+│   │       ├── client.py       # MCP 客户端
+│   │       ├── manager.py      # MCP 管理器
+│   │       └── loader.py       # MCP 配置加载器
+│   ├── dao/                    # 数据访问层（DAO）
+│   │   ├── base.py            # DAO 基类（通用 CRUD）
+│   │   ├── user_dao.py        # 用户 DAO
+│   │   ├── conversation_dao.py # 会话 DAO
+│   │   └── message_dao.py     # 消息 DAO
+│   ├── models/                # SQLAlchemy 数据模型
+│   │   ├── database.py        # 数据库连接和会话
+│   │   ├── base.py            # 模型基类（TimestampMixin）
+│   │   ├── user.py            # User 模型
+│   │   ├── conversation.py    # Conversation 模型
+│   │   └── message.py         # Message 模型
+│   ├── schemas/               # Pydantic 数据模式
+│   │   ├── base.py           # 基础响应模式
+│   │   ├── conversation.py   # 会话相关模式
+│   │   └── message.py        # 消息相关模式
+│   ├── services/             # 业务逻辑层
+│   │   ├── conversation_service.py  # 会话服务
+│   │   └── message_service.py       # 消息服务
+│   ├── middleware/           # FastAPI 中间件
+│   │   ├── logging_middleware.py   # 请求日志中间件
+│   │   └── error_handler.py        # 全局异常处理
+│   ├── tools/                # Agent 工具系统 ⭐
+│   │   ├── base.py           # 工具基类（AgentTool）
+│   │   ├── manager.py        # 工具管理器
+│   │   ├── registry.py       # 统一工具注册中心
+│   │   ├── database/         # 数据库工具
+│   │   │   └── mysql_tool.py # MySQL 查询工具
+│   │   └── mcp/              # MCP 工具包装
+│   │       └── wrapper.py    # MCP 工具包装器
+│   └── utils/                # 工具函数
+│       ├── logger.py         # 日志工具
+│       ├── config.py         # 配置管理
+│       └── exceptions.py     # 自定义异常
+├── config/                   # 配置文件目录
+│   ├── config.yaml          # 主配置文件
+│   └── config.example.yaml  # 配置模板
+├── docs/                    # 项目文档
+│   ├── 开发计划.md
+│   ├── 项目架构.md
+│   ├── 数据库设计.md
+│   ├── 开发规范.md
+│   ├── 添加新工具指南.md   # 如何添加自定义工具
+│   └── MCP快速开始指南.md  # 如何添加 MCP 工具
+├── scripts/                # 脚本目录
+│   ├── init_db.py         # 数据库初始化
+│   ├── run_dev.py         # 开发服务器启动
+│   └── test_*.py          # 各种测试脚本
+├── web/                   # Web 前端
+│   ├── static/           # 静态资源
+│   │   ├── css/         # 样式文件
+│   │   └── js/          # JavaScript 文件
+│   └── templates/        # HTML 模板
+│       └── chat.html     # 聊天界面
+├── mcp.json              # MCP 工具配置 ⭐
+├── mcp.json.example      # MCP 配置模板
+├── .env                  # 环境变量（数据库密码、API密钥）
+├── .gitignore           # Git 忽略规则
+├── requirements.txt     # Python 依赖
+└── README.md            # 项目说明
+```
+
+## 代码分层架构
+
+### 1. API 层 (`app/api/`)
+- **职责**：接收 HTTP 请求，调用 Service 层，返回响应
+- **规范**：
+  - 使用 FastAPI 的依赖注入 (`Depends`)
+  - 遵循 RESTful 规范
+  - 返回统一的响应格式 (`SuccessResponse`)
+
+### 2. Service 层 (`app/services/`)
+- **职责**：业务逻辑处理，协调多个 DAO 操作
+- **规范**：
+  - 不直接操作数据库，通过 DAO 层
+  - 处理复杂的业务逻辑
+  - 事务管理
+
+### 3. DAO 层 (`app/dao/`)
+- **职责**：数据访问，封装 SQL 操作
+- **规范**：
+  - 继承 `BaseDAO`
+  - 提供 CRUD 基础操作
+  - 添加特定的查询方法
+
+### 4. Model 层 (`app/models/`)
+- **职责**：数据库表映射（ORM）
+- **规范**：
+  - 使用 SQLAlchemy ORM
+  - 继承 `TimestampMixin`（自动时间戳）
+  - 字段命名使用 snake_case
+
+### 5. Schema 层 (`app/schemas/`)
+- **职责**：API 请求/响应的数据验证
+- **规范**：
+  - 使用 Pydantic
+  - 区分 Create/Update/Response 模式
+  - 字段命名与 Model 保持一致
+
+## 核心功能模块
+
+### Agent 系统 (`app/core/agent/`)
+- **SimpleAgent**: 基础对话 Agent（无工具）
+- **ToolAgent**: LangGraph Agent，支持工具调用 ⭐
+
+### 工具系统 (`app/tools/`)
+- **自定义工具**: 手动编写的 Python 工具（如 `MySQLQueryTool`）
+- **MCP 工具**: 通过配置文件自动加载的工具 ⭐
+- **工具注册**: 在 `app/tools/registry.py` 中统一注册
+
+### MCP 集成 (`app/core/mcp/`)
+- 读取 [mcp.json](mdc:mcp.json) 配置
+- 自动连接 MCP 服务器
+- 动态发现并包装工具
+
+## 添加新功能的指南
+
+### 添加新的 API 接口
+1. 在 `app/api/v1/` 创建路由文件
+2. 定义路由和处理函数
+3. 在 `app/main.py` 中注册路由
+
+### 添加新的数据表
+1. 在 `app/models/` 创建模型类
+2. 在 `app/schemas/` 创建 Pydantic 模式
+3. 在 `app/dao/` 创建 DAO 类
+4. 在 `app/services/` 创建 Service 类
+5. 运行 `scripts/init_db.py` 创建表
+
+### 添加自定义工具
+参考 [docs/添加新工具指南.md](mdc:docs/添加新工具指南.md)
+1. 在 `app/tools/分类/` 创建工具文件
+2. 继承 `AgentTool` 基类
+3. 在 `app/tools/registry.py` 注册工具
+
+### 添加 MCP 工具
+参考 [docs/MCP快速开始指南.md](mdc:docs/MCP快速开始指南.md)
+1. 编辑项目根目录的 [mcp.json](mdc:mcp.json)
+2. 添加新的 MCP 服务器配置
+3. 重启服务，工具自动加载
+
+## 重要约定
+
+### 命名规范
+- **文件名**: snake_case (如 `mysql_tool.py`)
+- **类名**: PascalCase (如 `MySQLQueryTool`)
+- **函数名**: snake_case (如 `get_user_by_id`)
+- **变量名**: snake_case (如 `user_id`)
+- **工具名**: snake_case (如 `mysql_query`)
+
+### 导入顺序
+1. Python 标准库
+2. 第三方库
+3. 本地模块（使用绝对导入 `from app.xxx import yyy`）
+
+### 日志规范
+- 使用 `app/utils/logger.py` 中的 `get_logger(__name__)`
+- 关键操作必须记录日志
+- 错误要记录完整的异常信息
+
+### 配置管理
+- 敏感信息放在 [.env](mdc:.env) 文件中
+- 应用配置放在 [config/config.yaml](mdc:config/config.yaml) 中
+- MCP 配置放在 [mcp.json](mdc:mcp.json) 中
+
+## 关键入口点
+
+- **启动服务**: [scripts/run_dev.py](mdc:scripts/run_dev.py)
+- **主应用**: [app/main.py](mdc:app/main.py)
+- **对话接口**: [app/api/v1/chat.py](mdc:app/api/v1/chat.py)
+- **工具注册**: [app/tools/registry.py](mdc:app/tools/registry.py)
+- **MCP 加载**: [app/core/mcp/loader.py](mdc:app/core/mcp/loader.py)
+
+## 技术栈
+
+- **Web 框架**: FastAPI
+- **ORM**: SQLAlchemy 2.0
+- **数据验证**: Pydantic
+- **Agent 框架**: LangGraph + LangChain
+- **LLM**: DeepSeek API
+- **数据库**: MySQL 8.0
+- **工具协议**: MCP (Model Context Protocol)
+
+## 开发工作流
+
+1. 修改代码
+2. 运行测试脚本验证 (`scripts/test_*.py`)
+3. 启动开发服务器 (`python scripts/run_dev.py`)
+4. 在 Web 界面测试 (`http://localhost:8000/chat`)
+5. 查看日志 (`logs/app.log`)
+
+---
+
+**遵循这个结构，保持代码组织的一致性！**

@@ -1,8 +1,6 @@
 """
 文件名: message.py
 功能: 消息管理接口
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import List

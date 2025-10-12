@@ -1,8 +1,6 @@
 """
 文件名: chat.py
 功能: 对话接口
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from fastapi import APIRouter, Depends

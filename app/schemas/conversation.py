@@ -1,8 +1,6 @@
 """
 文件名: conversation.py
 功能: 会话相关的 Pydantic Schema
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import Optional

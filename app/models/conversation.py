@@ -1,8 +1,6 @@
 """
 文件名: conversation.py
 功能: 会话数据模型
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from sqlalchemy import Column, BigInteger, String, SmallInteger, Integer, DateTime, ForeignKey

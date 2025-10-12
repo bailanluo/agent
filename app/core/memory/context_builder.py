@@ -1,8 +1,6 @@
 """
 文件名: context_builder.py
 功能: 上下文构建器，将消息历史转换为 LLM 可用的格式
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import List, Dict, Any

@@ -1,8 +1,6 @@
 """
 文件名: mysql_tool.py
 功能: MySQL 查询工具
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import Any, Type, List, Dict

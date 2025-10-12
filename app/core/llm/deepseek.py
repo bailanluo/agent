@@ -1,8 +1,6 @@
 """
 文件名: deepseek.py
 功能: DeepSeek LLM 适配器
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import List, Dict, Any, Iterator, Union

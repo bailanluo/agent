@@ -1,8 +1,6 @@
 """
 文件名: factory.py
 功能: LLM 工厂类，根据配置创建对应的 LLM 实例
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import Optional

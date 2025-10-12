@@ -1,8 +1,6 @@
 """
 文件名: main.py
 功能: FastAPI 应用入口
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from contextlib import asynccontextmanager

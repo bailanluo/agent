@@ -1,8 +1,6 @@
 """
 文件名: exceptions.py
 功能: 自定义异常类，提供统一的异常处理机制
-作者: Agent Team
-创建时间: 2025-10-12
 """
 
 from typing import Any, Dict, Optional
