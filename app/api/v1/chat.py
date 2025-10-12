@@ -1,0 +1,213 @@
+"""
+文件名: chat.py
+功能: 对话接口
+作者: Agent Team
+创建时间: 2025-10-12
+"""
+
+from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_database, get_llm_instance
+from app.schemas.base import SuccessResponse
+from app.schemas.message import MessageSend, ChatResponse, MessageResponse
+from app.services.conversation_service import ConversationService
+from app.services.message_service import MessageService
+from app.core.memory.context_builder import ContextBuilder
+from app.core.agent.simple_agent import SimpleAgent
+from app.core.agent.tool_agent import ToolAgent  # ⭐ LangGraph Agent
+from app.core.llm.base import BaseLLM
+from app.tools.manager import tool_manager  # ⭐ 工具管理器
+from app.tools.registry import register_all_tools  # ⭐ 统一工具注册中心
+from app.utils.logger import get_logger
+from app.utils.config import config
+
+logger = get_logger(__name__)
+
+# 创建路由
+router = APIRouter(prefix="/chat", tags=["对话"])
+
+# ⭐ 注册所有工具（自定义 + MCP，启动时执行一次）
+try:
+    register_all_tools(enable_mcp=True)  # 启用 MCP 工具自动加载
+    logger.info(f"所有工具已注册到对话接口，共 {len(tool_manager)} 个工具")
+except Exception as e:
+    logger.warning("工具注册失败", error=str(e))
+
+
+@router.post("/send", response_model=SuccessResponse[ChatResponse], summary="发送消息（非流式）")
+async def send_message(
+    request: MessageSend,
+    db: Session = Depends(get_database),
+    llm: BaseLLM = Depends(get_llm_instance)
+):
+    """
+    发送消息并获取回复（非流式）
+    
+    参数:
+        request (MessageSend): 消息发送请求
+        db (Session): 数据库会话
+        llm (BaseLLM): LLM 实例
+    
+    返回:
+        SuccessResponse[ChatResponse]: 对话响应
+    """
+    logger.info(
+        "收到消息",
+        conversation_id=request.conversation_id,
+        content_length=len(request.content)
+    )
+    
+    # 初始化服务
+    conv_service = ConversationService(db)
+    msg_service = MessageService(db)
+    
+    # 检查会话是否存在
+    conversation = conv_service.get_conversation(request.conversation_id)
+    if not conversation:
+        from app.utils.exceptions import ResourceNotFoundError
+        raise ResourceNotFoundError(
+            "会话不存在",
+            resource_type="Conversation",
+            resource_id=request.conversation_id
+        )
+    
+    # 保存用户消息
+    user_message = msg_service.create_message(
+        conversation_id=request.conversation_id,
+        role="user",
+        content=request.content
+    )
+    
+    # 构建上下文
+    system_prompt = config.get("prompts.system", "你是一个智能助手。")
+    recent_messages = msg_service.get_recent_messages(request.conversation_id, limit=20)
+    
+    builder = ContextBuilder(system_prompt)
+    llm_messages = builder.build_messages(recent_messages)
+    
+    # 调用 ToolAgent（LangGraph）⭐
+    agent = ToolAgent(llm, tool_manager)
+    assistant_content = agent.run(llm_messages, stream=False)
+    
+    # 保存助手消息
+    assistant_message = msg_service.create_message(
+        conversation_id=request.conversation_id,
+        role="assistant",
+        content=assistant_content,
+        model_provider=llm.get_model_info()["provider"],
+        model_name=llm.model_name
+    )
+    
+    logger.info(
+        "消息处理完成",
+        conversation_id=request.conversation_id,
+        user_message_id=user_message.id,
+        assistant_message_id=assistant_message.id
+    )
+    
+    # 构建响应
+    response_data = ChatResponse(
+        conversation_id=request.conversation_id,
+        user_message=MessageResponse.model_validate(user_message),
+        assistant_message=MessageResponse.model_validate(assistant_message)
+    )
+    
+    return SuccessResponse.create(
+        data=response_data,
+        message="对话成功"
+    )
+
+
+@router.post("/stream", summary="发送消息（流式）")
+async def send_message_stream(
+    request: MessageSend,
+    db: Session = Depends(get_database),
+    llm: BaseLLM = Depends(get_llm_instance)
+):
+    """
+    发送消息并获取回复（流式）
+    
+    参数:
+        request (MessageSend): 消息发送请求
+        db (Session): 数据库会话
+        llm (BaseLLM): LLM 实例
+    
+    返回:
+        StreamingResponse: SSE 流式响应
+    """
+    logger.info(
+        "收到流式消息请求",
+        conversation_id=request.conversation_id,
+        content_length=len(request.content)
+    )
+    
+    # 初始化服务
+    conv_service = ConversationService(db)
+    msg_service = MessageService(db)
+    
+    # 检查会话是否存在
+    conversation = conv_service.get_conversation(request.conversation_id)
+    if not conversation:
+        from app.utils.exceptions import ResourceNotFoundError
+        raise ResourceNotFoundError(
+            "会话不存在",
+            resource_type="Conversation",
+            resource_id=request.conversation_id
+        )
+    
+    # 保存用户消息
+    user_message = msg_service.create_message(
+        conversation_id=request.conversation_id,
+        role="user",
+        content=request.content
+    )
+    
+    # 构建上下文
+    system_prompt = config.get("prompts.system", "你是一个智能助手。")
+    recent_messages = msg_service.get_recent_messages(request.conversation_id, limit=20)
+    
+    builder = ContextBuilder(system_prompt)
+    llm_messages = builder.build_messages(recent_messages)
+    
+    # 流式生成函数
+    async def generate():
+        """生成流式响应"""
+        # ⚠️ 暂时用 SimpleAgent，因为 ToolAgent 的流式支持还需要实现
+        agent = SimpleAgent(llm)
+        response_stream = agent.run(llm_messages, stream=True)
+        
+        full_content = ""
+        
+        # 流式输出
+        for chunk in response_stream:
+            full_content += chunk
+            # SSE 格式：data: 内容\n\n
+            yield f"data: {chunk}\n\n"
+        
+        # 保存助手消息
+        msg_service.create_message(
+            conversation_id=request.conversation_id,
+            role="assistant",
+            content=full_content,
+            model_provider=llm.get_model_info()["provider"],
+            model_name=llm.model_name
+        )
+        
+        logger.info(
+            "流式消息处理完成",
+            conversation_id=request.conversation_id,
+            response_length=len(full_content)
+        )
+    
+    # 返回流式响应
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+        }
+    )
+
