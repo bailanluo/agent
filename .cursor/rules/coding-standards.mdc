@@ -1,365 +1,136 @@
 ---
 globs: *.py
-description: Python 代码规范和最佳实践
+description: Python 代码规范（AI专用）
 ---
 
-# Python 代码规范
+# Python 代码规范（AI 版）
 
-本规则适用于所有 Python 文件，确保代码风格一致和质量。
+## 必须遵守
 
-## 文件头注释
-
-每个 Python 文件必须包含文件头注释：
-
+### 1. 文件头注释
 ```python
 """
-文件名: example.py
-功能: 文件的主要功能说明
-
-详细说明（可选）：
-- 功能点1
-- 功能点2
+文件: example.py
+功能: 功能说明
 """
 ```
 
-## 导入顺序
-
+### 2. 导入顺序
 ```python
 # 1. Python 标准库
 import os
-import sys
-from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 # 2. 第三方库
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, Field
 
-# 3. 本地模块（使用绝对导入）
+# 3. 本地模块（绝对导入）
 from app.models.user import User
-from app.dao.user_dao import UserDAO
 from app.utils.logger import get_logger
 ```
 
-## 类型注解
-
-所有函数必须有类型注解：
-
+### 3. 类型注解
 ```python
-def get_user_by_id(user_id: int, db: Session) -> Optional[User]:
-    """
-    根据 ID 获取用户
-    
-    参数：
-        user_id (int): 用户 ID
-        db (Session): 数据库会话
-    
-    返回：
-        Optional[User]: 用户对象，不存在返回 None
-    """
+def get_user(user_id: int, db: Session) -> Optional[User]:
+    """根据 ID 获取用户"""
     return db.query(User).filter(User.id == user_id).first()
 ```
 
-## 注释规范
-
-### 变量注释
-重要变量必须注释其作用：
-
+### 4. 注释
 ```python
-# 用户 ID，用于查询用户信息
-user_id: int = 1
+# 变量注释
+user_id: int = 1  # 用户 ID
 
-# 数据库连接字符串
-db_url: str = "mysql://..."
-```
-
-### 函数注释
-使用 Google 风格的 docstring：
-
-```python
-def process_data(data: List[Dict]) -> List[str]:
+# 函数 docstring
+def process(data: List[Dict]) -> List[str]:
     """
-    处理数据并返回结果列表
+    处理数据
     
     参数：
-        data (List[Dict]): 输入数据列表
-    
+        data: 输入数据
     返回：
-        List[str]: 处理后的结果列表
-    
-    异常：
-        ValueError: 当数据格式不正确时
+        处理结果
     """
     pass
 ```
 
-### 类注释
-
-```python
-class UserService:
-    """
-    用户服务类
-    
-    功能：
-    - 创建用户
-    - 更新用户信息
-    - 查询用户
-    
-    属性：
-        dao (UserDAO): 用户数据访问对象
-    """
-    
-    def __init__(self, dao: UserDAO):
-        """初始化用户服务"""
-        self.dao = dao
-```
-
-## 错误处理
-
-使用 try-except 捕获异常，并记录日志：
-
+### 5. 日志（强制）
 ```python
 from app.utils.logger import get_logger
+
+logger = get_logger(__name__)  # 必须使用，禁止 print()
+
+logger.info("操作成功", key=value)
+logger.error("错误", error=str(e))
+```
+
+### 6. 异常处理
+```python
 from app.utils.exceptions import DatabaseError
 
-logger = get_logger(__name__)
+try:
+    # 操作
+    logger.info("成功")
+except Exception as e:
+    logger.error("失败", error=str(e))
+    raise DatabaseError(f"失败: {e}")
 
-def save_user(user_data: dict) -> User:
-    """保存用户"""
-    try:
-        user = User(**user_data)
-        db.add(user)
-        db.commit()
-        
-        logger.info("用户创建成功", user_id=user.id)
-        return user
-        
-    except Exception as e:
-        db.rollback()
-        logger.error("用户创建失败", error=str(e), data=user_data)
-        raise DatabaseError(f"创建用户失败: {str(e)}")
-```
+## 框架规范
 
-## 日志记录
-
-使用项目统一的日志工具：
-
+### SQLAlchemy
 ```python
-from app.utils.logger import get_logger
-
-logger = get_logger(__name__)
-
-# 信息日志
-logger.info("操作成功", user_id=1, action="login")
-
-# 警告日志
-logger.warning("配置缺失", config_key="api_key")
-
-# 错误日志
-logger.error("数据库连接失败", error=str(e))
-
-# 调试日志（生产环境不输出）
-logger.debug("调试信息", data=debug_data)
-```
-
-## 代码组织
-
-### 类的方法顺序
-1. `__init__` 构造方法
-2. 公共方法（按功能分组）
-3. 私有方法（以 `_` 开头）
-4. 魔术方法（如 `__str__`, `__repr__`）
-
-```python
-class Example:
-    def __init__(self):
-        """初始化"""
-        pass
-    
-    # 公共方法
-    def public_method(self):
-        """公共方法"""
-        pass
-    
-    # 私有方法
-    def _private_method(self):
-        """私有方法"""
-        pass
-    
-    # 魔术方法
-    def __str__(self):
-        """字符串表示"""
-        return "Example"
-```
-
-## SQLAlchemy 规范
-
-### 模型定义
-
-```python
-from app.models.base import TimestampMixin, BaseModelMixin
-from sqlalchemy import Column, String, Integer
-
+# Model: 继承 TimestampMixin
 class User(TimestampMixin, BaseModelMixin):
-    """
-    用户模型
-    
-    字段：
-        id (int): 主键
-        username (str): 用户名
-        email (str): 邮箱
-        created_at (datetime): 创建时间（继承自 TimestampMixin）
-        updated_at (datetime): 更新时间（继承自 TimestampMixin）
-    """
     __tablename__ = "users"
-    
     username: str = Column(String(50), nullable=False, comment="用户名")
-    email: str = Column(String(100), nullable=False, comment="邮箱")
-```
 
-### 查询规范
-
-```python
-# ✅ 好的写法
-users = db.query(User).filter(User.status == "active").all()
-
-# ✅ 使用 DAO 层（推荐）
+# DAO: 继承 BaseDAO，在 DAO 层查询
 user_dao = UserDAO(db)
 users = user_dao.get_active_users()
-
-# ❌ 避免直接在 API 层写复杂查询
 ```
 
-## Pydantic 规范
-
+### Pydantic
 ```python
-from pydantic import BaseModel, Field, validator
-
 class UserCreate(BaseModel):
-    """
-    创建用户请求模式
-    
-    字段：
-        username (str): 用户名，3-50 字符
-        email (str): 邮箱地址
-    """
-    username: str = Field(..., min_length=3, max_length=50, description="用户名")
-    email: str = Field(..., description="邮箱地址")
+    username: str = Field(..., min_length=3, description="用户名")
     
     @validator("email")
     def validate_email(cls, v):
-        """验证邮箱格式"""
         if "@" not in v:
-            raise ValueError("邮箱格式不正确")
+            raise ValueError("格式错误")
         return v
-    
-    class Config:
-        """Pydantic 配置"""
-        json_schema_extra = {
-            "example": {
-                "username": "user123",
-                "email": "user@example.com"
-            }
-        }
 ```
 
-## FastAPI 规范
-
-### 路由定义
-
+### FastAPI
 ```python
-from fastapi import APIRouter, Depends, HTTPException
-from app.schemas.base import SuccessResponse
+router = APIRouter(prefix="/users", tags=["用户"])
 
-router = APIRouter(prefix="/users", tags=["用户管理"])
-
-@router.get("/{user_id}", response_model=SuccessResponse[UserResponse], summary="获取用户信息")
-async def get_user(
-    user_id: int,
-    db: Session = Depends(get_database)
-):
-    """
-    获取用户信息
-    
-    参数:
-        user_id (int): 用户 ID
-    
-    返回:
-        SuccessResponse[UserResponse]: 用户信息
-    
-    异常:
-        HTTPException: 用户不存在时返回 404
-    """
+@router.get("/{user_id}", response_model=SuccessResponse[UserResponse])
+async def get_user(user_id: int, db: Session = Depends(get_database)):
+    """获取用户"""
     user = user_dao.get_by_id(user_id)
     if not user:
-        raise HTTPException(status_code=404, detail="用户不存在")
-    
-    return SuccessResponse(data=user, message="获取成功")
+        raise HTTPException(404, "不存在")
+    return SuccessResponse(data=user)
 ```
 
-## 工具类规范
-
-继承 `AgentTool` 基类：
-
+### 工具定义
 ```python
-from typing import Type
-from pydantic import BaseModel, Field
-from app.tools.base import AgentTool, ToolInput
-
-class MyToolInput(ToolInput):
-    """工具输入参数"""
-    param1: str = Field(..., description="参数1的说明")
-    param2: int = Field(default=10, description="参数2的说明")
+class MyToolInput(BaseModel):
+    param1: str = Field(..., description="参数说明")
 
 class MyTool(AgentTool):
-    """
-    工具名称
-    
-    功能：
-    - 功能点1
-    - 功能点2
-    """
     name: str = "my_tool"
-    description: str = "详细的工具描述，Agent 根据这个决定是否调用"
+    description: str = "详细描述，Agent 用此判断"
     args_schema: Type[BaseModel] = MyToolInput
     
-    def execute(self, param1: str, param2: int = 10):
-        """执行工具逻辑"""
-        return {"success": True, "data": "结果"}
+    def execute(self, param1: str):
+        return {"result": "..."}
 ```
-
-## 性能优化建议
-
-1. **数据库查询**：
-   - 使用 `limit()` 限制返回数量
-   - 避免 N+1 查询，使用 `joinedload()`
-   - 为常用字段添加索引
-
-2. **异步操作**：
-   - IO 密集型操作使用 `async/await`
-   - 数据库操作考虑使用连接池
-
-3. **缓存**：
-   - 频繁查询的数据考虑缓存
-   - 使用 `lru_cache` 装饰器
 
 ## 安全规范
 
-1. **密码和密钥**：
-   - 存储在 `.env` 文件中
-   - 不要硬编码在代码中
-   - 不要提交到 Git
-
-2. **SQL 注入防护**：
-   - 使用 ORM 而不是原始 SQL
-   - 必须用原始 SQL 时，使用参数化查询
-
-3. **输入验证**：
-   - 使用 Pydantic 验证所有输入
-   - 检查文件路径安全性
-   - 限制上传文件大小和类型
-
----
-
-**遵循这些规范，保持代码质量！**
+- 敏感信息 → `.env`
+- 使用 ORM 防 SQL 注入
+- Pydantic 验证所有输入

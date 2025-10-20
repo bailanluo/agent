@@ -76,4 +76,11 @@ class User(Base, TimestampMixin, BaseModelMixin):
         back_populates="user",
         cascade="all, delete-orphan"  # 删除用户时级联删除会话
     )
+    
+    # Agent 相关关系
+    knowledge_entities = relationship(
+        "KnowledgeGraph",
+        back_populates="user",
+        cascade="all, delete-orphan"  # 删除用户时级联删除知识实体
+    )
 

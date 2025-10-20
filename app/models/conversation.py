@@ -109,4 +109,19 @@ class Conversation(Base, TimestampMixin, BaseModelMixin):
         cascade="all, delete-orphan",  # 删除会话时级联删除消息
         order_by="Message.created_at"  # 按创建时间排序
     )
+    
+    # Agent 相关关系
+    tasks = relationship(
+        "Task",
+        back_populates="conversation",
+        cascade="all, delete-orphan",  # 删除会话时级联删除任务
+        order_by="Task.created_at"  # 按创建时间排序
+    )
+    
+    memories = relationship(
+        "MemoryStore",
+        back_populates="conversation",
+        cascade="all, delete-orphan",  # 删除会话时级联删除记忆
+        order_by="MemoryStore.created_at"  # 按创建时间排序
+    )
 
