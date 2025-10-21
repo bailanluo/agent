@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.api.v1 import health, conversation, chat, message
+from app.api.v1 import health, conversation, chat, message, reflection
 from app.middleware.logging_middleware import LoggingMiddleware
 from app.middleware.error_handler import global_exception_handler
 from app.models.database import close_database
@@ -82,6 +82,7 @@ app.include_router(health.router, prefix="")
 app.include_router(conversation.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
 app.include_router(message.router, prefix="/api/v1")
+app.include_router(reflection.router, prefix="/api/v1")
 
 # 挂载静态文件
 app.mount("/static", StaticFiles(directory="web/static"), name="static")

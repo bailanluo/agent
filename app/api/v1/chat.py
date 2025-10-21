@@ -10,7 +10,7 @@ from datetime import datetime
 
 from app.api.deps import get_database, get_llm_instance
 from app.schemas.base import SuccessResponse
-from app.schemas.message import MessageSend, ChatResponse, MessageResponse
+from app.schemas.message import MessageSend, ChatResponse, MessageResponse, ExecuteRequest, ExecuteResponse, StreamResponse
 from app.services.conversation_service import ConversationService
 from app.services.message_service import MessageService
 from app.core.memory.context_builder import ContextBuilder
@@ -21,6 +21,7 @@ from app.tools.manager import tool_manager  # ⭐ 工具管理器
 from app.tools.registry import register_all_tools  # ⭐ 统一工具注册中心
 from app.services.planning_service import PlanningService  # ⭐ 规划服务
 from app.dao.task_dao import TaskDAO  # ⭐ 任务DAO
+from app.services.reflection_service import ReflectionService  # ⭐ 反思服务
 from app.utils.logger import get_logger
 from app.utils.config import config
 
