@@ -14,6 +14,8 @@ from app.core.roles.role_manager import role_manager
 from app.core.roles.role_config import RoleConfig
 from app.core.agent.tool_agent import ToolAgent
 from app.core.memory.context_builder import ContextBuilder
+from app.core.orchestrator.orchestrator import Orchestrator
+from app.core.orchestrator.schemas import OrchestratorRequest
 from app.services.conversation_service import ConversationService
 from app.services.message_service import MessageService
 from app.services.memory_service import MemoryService
@@ -64,6 +66,9 @@ class RoleService:
         
         # 初始化Agent
         self._initialize_agent()
+        
+        # 初始化编排器
+        self._initialize_orchestrator()
         
         logger.info(f"角色服务初始化完成: {self.role_config.name} ({role_type})")
     
@@ -138,13 +143,42 @@ class RoleService:
             system_prompt=self.role_config.system_prompt
         )
     
+    def _initialize_orchestrator(self):
+        """
+        初始化编排器
+        """
+        # 获取角色专属的工具管理器
+        all_tools = tool_manager.get_all_tools()
+        filtered_tools = []
+        for tool in all_tools:
+            tool_name = getattr(tool, 'name', str(tool))
+            if self.role_config.is_tool_allowed(tool_name):
+                filtered_tools.append(tool)
+        
+        # 创建角色专属工具管理器
+        from app.tools.manager import ToolManager
+        role_tool_manager = ToolManager()
+        role_tool_manager.tools = {tool.name: tool for tool in filtered_tools}
+        
+        # 创建编排器
+        self.orchestrator = Orchestrator(
+            db=self.db,
+            llm=self.llm,
+            role_config=self.role_config,
+            tool_manager=role_tool_manager,
+            memory_service=self.memory_service,
+            knowledge_service=self.knowledge_service
+        )
+        
+        logger.debug(f"编排器初始化完成: 工具数={len(filtered_tools)}")
+    
     async def chat(
         self,
         request: MessageSend,
         stream: bool = False
     ) -> ChatResponse:
         """
-        处理对话请求
+        处理对话请求（使用编排器）
         
         Args:
             request: 消息请求
@@ -167,22 +201,32 @@ class RoleService:
                 content=request.content
             )
             
-            # 构建上下文（根据记忆策略）
-            context = await self._build_context(
+            # 使用编排器执行请求
+            orchestrator_request = OrchestratorRequest(
+                content=request.content,
                 conversation_id=conversation.id,
                 user_id=request.user_id,
-                user_message=request.content
+                mode=None,  # 自动路由
+                context={}
             )
             
-            # 调用Agent
-            messages = [{"role": msg.role, "content": msg.content} for msg in context]
-            agent_response = self.agent.run(messages=messages, stream=False)
+            orchestrator_response = await self.orchestrator.execute(orchestrator_request)
+            
+            if not orchestrator_response.success:
+                raise Exception(f"编排器执行失败: {orchestrator_response.error}")
+            
+            agent_response = orchestrator_response.content
             
             # 保存助手消息
             assistant_message = await self.message_service.create_message(
                 conversation_id=conversation.id,
                 role="assistant",
-                content=agent_response
+                content=agent_response,
+                metadata={
+                    "execution_mode": orchestrator_response.mode,
+                    "execution_time": orchestrator_response.execution_time,
+                    "state_history": orchestrator_response.state_history
+                }
             )
             
             # 更新记忆（根据策略）
