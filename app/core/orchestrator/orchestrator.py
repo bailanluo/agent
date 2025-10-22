@@ -311,7 +311,7 @@ class Orchestrator:
         request: OrchestratorRequest
     ) -> str:
         """
-        反思模式执行
+        反思模式执行 - 使用ExecutorAgent的反思能力
         
         Args:
             request: 请求对象
@@ -331,15 +331,18 @@ class Orchestrator:
             context_info=request.context
         )
         
-        # 调用ExecutorAgent
+        # 调用ExecutorAgent的反思执行方法
         reflection_result = await self.executor_agent.execute_with_reflection(
-            context=execution_context
+            context=execution_context,
+            enable_reflection=True,
+            max_retries=3  # 默认最大重试3次
         )
         
-        if reflection_result.success:
-            return reflection_result.final_output
+        if reflection_result.get("success", False):
+            return reflection_result.get("output", "")
         else:
-            raise Exception(f"反思执行失败: {reflection_result.error}")
+            error_msg = reflection_result.get("error", "未知错误")
+            raise Exception(f"反思执行失败: {error_msg}")
     
     def get_statistics(self) -> Dict[str, Any]:
         """

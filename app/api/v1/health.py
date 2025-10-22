@@ -84,3 +84,61 @@ async def readiness_check(db: Session = Depends(get_database)):
         message="服务就绪" if all_ready else "服务未就绪"
     )
 
+
+@router.get("/stats", summary="系统统计")
+async def system_stats(db: Session = Depends(get_database)):
+    """
+    获取系统运行统计信息
+    
+    包括反思功能的统计信息，但不暴露反思的内部实现细节。
+    
+    参数:
+        db (Session): 数据库会话
+    
+    返回:
+        JSON: 系统统计信息
+    """
+    try:
+        # 基础统计信息
+        stats = {
+            "service": config.get("app.name", "Agent"),
+            "version": config.get("app.version", "0.1.0"),
+            "uptime": "运行中",
+            "timestamp": datetime.now().isoformat()
+        }
+        
+        # 数据库统计
+        try:
+            # 获取会话数量
+            conversation_count = db.execute(text("SELECT COUNT(*) FROM conversations")).scalar()
+            # 获取消息数量
+            message_count = db.execute(text("SELECT COUNT(*) FROM messages")).scalar()
+            
+            stats["database"] = {
+                "conversations": conversation_count or 0,
+                "messages": message_count or 0,
+                "status": "connected"
+            }
+        except Exception as e:
+            logger.error("获取数据库统计失败", error=str(e))
+            stats["database"] = {"status": "error", "error": str(e)}
+        
+        # 执行模式统计（从日志或缓存中获取，这里简化处理）
+        stats["execution_modes"] = {
+            "simple": "基础对话模式",
+            "planning": "任务规划模式", 
+            "reflection": "高质量输出模式（自动启用）"
+        }
+        
+        return SuccessResponse.create(
+            data=stats,
+            message="系统统计获取成功"
+        )
+        
+    except Exception as e:
+        logger.error("获取系统统计失败", error=str(e))
+        return SuccessResponse.create(
+            data={"error": str(e)},
+            message="系统统计获取失败",
+            success=False
+        )

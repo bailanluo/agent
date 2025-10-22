@@ -23,7 +23,7 @@ class Task(Base):
     __tablename__ = "task"
     
     # 主键
-    id = Column(BigInteger, primary_key=True, autoincrement=True, comment="任务ID")
+    id = Column(Integer, primary_key=True, autoincrement=True, comment="任务ID")
     
     # 关联字段
     conversation_id = Column(BigInteger, ForeignKey("conversation.id", ondelete="CASCADE"), 
@@ -57,9 +57,9 @@ class Task(Base):
                        onupdate=func.now(), comment="更新时间")
     
     # 关系映射
-    conversation = relationship("Conversation", back_populates="tasks")
-    parent_task = relationship("Task", remote_side=[id], back_populates="subtasks")
-    subtasks = relationship("Task", back_populates="parent_task", cascade="all, delete-orphan")
+    # conversation = relationship("Conversation", back_populates="tasks")
+    # parent_task = relationship("Task", remote_side=[id], back_populates="subtasks")
+    # subtasks = relationship("Task", back_populates="parent_task", cascade="all, delete-orphan")
     
     def __repr__(self) -> str:
         return f"<Task(id={self.id}, type={self.task_type}, status={self.status})>"

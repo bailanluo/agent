@@ -3,7 +3,7 @@
 功能: 用户数据模型
 """
 
-from sqlalchemy import Column, BigInteger, String, SmallInteger
+from sqlalchemy import Column, BigInteger, String, SmallInteger, Integer
 from sqlalchemy.orm import relationship
 
 from app.models.database import Base
@@ -34,7 +34,7 @@ class User(Base, TimestampMixin, BaseModelMixin):
     
     # 主键
     id = Column(
-        BigInteger,
+        Integer,
         primary_key=True,
         autoincrement=True,
         comment="用户ID，自增主键"
@@ -78,9 +78,9 @@ class User(Base, TimestampMixin, BaseModelMixin):
     )
     
     # Agent 相关关系
-    knowledge_entities = relationship(
-        "KnowledgeGraph",
-        back_populates="user",
-        cascade="all, delete-orphan"  # 删除用户时级联删除知识实体
-    )
+    # knowledge_entities = relationship(
+    #     "KnowledgeGraph",
+    #     back_populates="user",
+    #     cascade="all, delete-orphan"  # 删除用户时级联删除知识实体
+    # )
 

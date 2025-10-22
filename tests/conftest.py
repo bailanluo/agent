@@ -51,8 +51,10 @@ def test_db(test_engine):
 @pytest.fixture(scope="function")
 def test_user(test_db):
     """创建测试用户"""
+    import uuid
+    unique_id = str(uuid.uuid4())[:8]
     user = User(
-        username="test_user",
+        username=f"test_user_{unique_id}",
         nickname="Test User",
         status=1
     )

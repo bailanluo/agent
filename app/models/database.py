@@ -32,6 +32,13 @@ def get_database_url() -> str:
         DatabaseError: 数据库配置缺失时抛出
     """
     try:
+        # 优先使用环境变量中的DATABASE_URL
+        import os
+        database_url = os.getenv("DATABASE_URL")
+        if database_url:
+            logger.info(f"使用环境变量中的数据库URL: {database_url}")
+            return database_url
+        
         # 从配置中获取数据库连接信息
         host = config.get("database.mysql.host", "localhost")
         port = config.get("database.mysql.port", 3306)

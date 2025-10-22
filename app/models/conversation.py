@@ -38,7 +38,7 @@ class Conversation(Base, TimestampMixin, BaseModelMixin):
     
     # 主键
     id = Column(
-        BigInteger,
+        Integer,
         primary_key=True,
         autoincrement=True,
         comment="会话ID，自增主键"
@@ -111,17 +111,17 @@ class Conversation(Base, TimestampMixin, BaseModelMixin):
     )
     
     # Agent 相关关系
-    tasks = relationship(
-        "Task",
-        back_populates="conversation",
-        cascade="all, delete-orphan",  # 删除会话时级联删除任务
-        order_by="Task.created_at"  # 按创建时间排序
-    )
+    # tasks = relationship(
+    #     "Task",
+    #     back_populates="conversation",
+    #     cascade="all, delete-orphan",  # 删除会话时级联删除任务
+    #     order_by="Task.created_at"  # 按创建时间排序
+    # )
     
-    memories = relationship(
-        "MemoryStore",
-        back_populates="conversation",
-        cascade="all, delete-orphan",  # 删除会话时级联删除记忆
-        order_by="MemoryStore.created_at"  # 按创建时间排序
-    )
+    # memories = relationship(
+    #     "MemoryStore",
+    #     back_populates="conversation",
+    #     cascade="all, delete-orphan",  # 删除会话时级联删除记忆
+    #     order_by="MemoryStore.created_at"  # 按创建时间排序
+    # )
 

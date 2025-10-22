@@ -433,6 +433,31 @@ class ReflectionService:
         self.executor_agent.clear_execution_history()
         self.logger.info("反思历史已清空")
 
+    def get_config(self) -> Dict[str, Any]:
+        """
+        获取反思配置信息
+        
+        返回:
+            Dict[str, Any]: 反思配置信息
+        """
+        return {
+            "max_retries": self.executor_agent.config.max_retries,
+            "quality_threshold": self.executor_agent.config.quality_threshold,
+            "enable_reflection": True,
+            "critic_config": {
+                "evaluation_criteria": self.critic.evaluation_criteria,
+                "quality_threshold": self.critic.quality_threshold
+            },
+            "self_corrector_config": {
+                "max_suggestions": self.self_corrector.max_suggestions,
+                "improvement_threshold": self.self_corrector.improvement_threshold
+            },
+            "executor_config": {
+                "enable_tools": self.tool_manager is not None,
+                "available_tools": [tool.name for tool in self.tool_manager.get_all_tools()] if self.tool_manager else []
+            }
+        }
+
     def export_reflection_data(self, 
                              task_id: Optional[int] = None) -> Dict[str, Any]:
         """

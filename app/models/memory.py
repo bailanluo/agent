@@ -54,7 +54,7 @@ class MemoryStore(Base):
     created_at = Column(DateTime, nullable=False, default=func.now(), comment="创建时间")
     
     # 关系映射
-    conversation = relationship("Conversation", back_populates="memories")
+    # conversation = relationship("Conversation", back_populates="memories")
     
     def __repr__(self) -> str:
         return f"<MemoryStore(id={self.id}, type={self.memory_type}, importance={self.importance_score})>"

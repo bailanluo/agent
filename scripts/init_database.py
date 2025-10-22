@@ -1,6 +1,7 @@
 """
-文件名: init_db.py
-功能: 数据库初始化脚本，创建所有表并插入测试数据
+文件名: init_database.py
+功能: 统一的数据库初始化脚本
+包含：基础表创建 + 智能体系统表创建 + 测试数据插入
 """
 
 import sys
@@ -21,6 +22,8 @@ from app.utils.config import config
 from app.utils.logger import get_logger
 from app.utils.exceptions import DatabaseError
 from app.models import init_database, SessionLocal, User
+from app.models.database import engine
+from sqlalchemy import text
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -70,21 +73,95 @@ def create_database_if_not_exists():
         raise DatabaseError(f"创建数据库失败: {str(e)}")
 
 
-def create_tables():
+def create_basic_tables():
     """
-    创建所有数据库表
+    创建基础数据库表（user, conversation, message）
     """
     try:
-        logger.info("开始创建数据库表...")
+        logger.info("开始创建基础数据库表...")
         
-        # 调用初始化函数创建所有表
+        # 调用初始化函数创建基础表
         init_database()
         
-        logger.info("数据库表创建完成")
+        logger.info("基础数据库表创建完成")
         
     except Exception as e:
-        logger.error("创建数据库表失败", error=str(e), exc_info=True)
-        raise DatabaseError(f"创建数据库表失败: {str(e)}")
+        logger.error("创建基础数据库表失败", error=str(e), exc_info=True)
+        raise DatabaseError(f"创建基础数据库表失败: {str(e)}")
+
+
+def create_agent_tables():
+    """
+    创建智能体系统相关表
+    """
+    try:
+        logger.info("开始创建智能体系统表...")
+        
+        # SQL 文件路径
+        sql_file = project_root / "scripts" / "migrations" / "001_add_agent_tables.sql"
+        
+        if not sql_file.exists():
+            logger.error(f"SQL 文件不存在: {sql_file}")
+            raise DatabaseError(f"SQL 文件不存在: {sql_file}")
+        
+        # 读取并执行 SQL 文件
+        with open(sql_file, 'r', encoding='utf-8') as f:
+            sql_content = f.read()
+        
+        # 分割 SQL 语句（按分号分割）
+        sql_statements = [stmt.strip() for stmt in sql_content.split(';') if stmt.strip()]
+        
+        with engine.connect() as conn:
+            for statement in sql_statements:
+                if statement.upper().startswith('SELECT'):
+                    # 对于 SELECT 语句，执行并打印结果
+                    result = conn.execute(text(statement))
+                    for row in result:
+                        logger.info(f"SQL 结果: {row}")
+                else:
+                    # 对于 DDL 语句，直接执行
+                    conn.execute(text(statement))
+            
+            conn.commit()
+        
+        logger.info("智能体系统表创建完成")
+        
+    except Exception as e:
+        logger.error("创建智能体系统表失败", error=str(e), exc_info=True)
+        raise DatabaseError(f"创建智能体系统表失败: {str(e)}")
+
+
+def verify_tables_created():
+    """
+    验证所有表是否创建成功
+    """
+    expected_tables = [
+        'user', 'conversation', 'message',  # 基础表
+        'task', 'memory_store', 'knowledge_graph', 'knowledge_relation'  # 智能体表
+    ]
+    
+    try:
+        with engine.connect() as conn:
+            # 查询所有表名
+            result = conn.execute(text("SHOW TABLES"))
+            existing_tables = [row[0] for row in result]
+            
+            # 检查期望的表是否存在
+            missing_tables = []
+            for table in expected_tables:
+                if table not in existing_tables:
+                    missing_tables.append(table)
+            
+            if missing_tables:
+                logger.error(f"缺少表: {missing_tables}")
+                return False
+            
+            logger.info(f"所有表创建成功: {expected_tables}")
+            return True
+            
+    except Exception as e:
+        logger.error("验证表创建失败", error=str(e))
+        return False
 
 
 def insert_test_data():
@@ -128,33 +205,45 @@ def main():
     主函数
     """
     print("\n" + "=" * 60)
-    print("Agent 项目数据库初始化")
+    print("Agent 项目数据库完整初始化")
     print("=" * 60 + "\n")
     
     try:
         # 步骤1: 创建数据库（如果不存在）
-        print("步骤 1/3: 检查并创建数据库...")
+        print("步骤 1/5: 检查并创建数据库...")
         create_database_if_not_exists()
         print("✓ 数据库就绪\n")
         
-        # 步骤2: 创建所有表
-        print("步骤 2/3: 创建数据库表...")
-        create_tables()
-        print("✓ 数据库表创建完成\n")
+        # 步骤2: 创建基础表
+        print("步骤 2/5: 创建基础数据库表...")
+        create_basic_tables()
+        print("✓ 基础表创建完成\n")
         
-        # 步骤3: 插入测试数据
-        print("步骤 3/3: 插入测试数据...")
+        # 步骤3: 创建智能体系统表
+        print("步骤 3/5: 创建智能体系统表...")
+        create_agent_tables()
+        print("✓ 智能体系统表创建完成\n")
+        
+        # 步骤4: 验证表创建
+        print("步骤 4/5: 验证表创建...")
+        if not verify_tables_created():
+            raise DatabaseError("表创建验证失败")
+        print("✓ 所有表验证通过\n")
+        
+        # 步骤5: 插入测试数据
+        print("步骤 5/5: 插入测试数据...")
         insert_test_data()
         print("✓ 测试数据插入完成\n")
         
         print("=" * 60)
-        print("✅ 数据库初始化完成！")
+        print("✅ 数据库完整初始化完成！")
         print("=" * 60)
         print("\n数据库信息:")
         print(f"  - 数据库: {config.get('database.mysql.database')}")
         print(f"  - 主机: {config.get('database.mysql.host')}")
         print(f"  - 端口: {config.get('database.mysql.port')}")
-        print(f"  - 表: user, conversation, message")
+        print(f"  - 基础表: user, conversation, message")
+        print(f"  - 智能体表: task, memory_store, knowledge_graph, knowledge_relation")
         print(f"  - 测试用户: test_user")
         print()
         
@@ -166,4 +255,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

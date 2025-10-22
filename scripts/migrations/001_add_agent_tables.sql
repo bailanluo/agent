@@ -7,7 +7,7 @@
 
 -- 1. 任务表 (task)
 -- 功能: 存储智能体的任务分解与执行信息
-CREATE TABLE `task` (
+CREATE TABLE IF NOT EXISTS `task` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '任务ID',
     `conversation_id` BIGINT NOT NULL COMMENT '会话ID',
     `parent_task_id` BIGINT UNSIGNED DEFAULT NULL COMMENT '父任务ID（自引用）',
@@ -38,7 +38,7 @@ CREATE TABLE `task` (
 
 -- 2. 记忆存储表 (memory_store)
 -- 功能: 存储智能体的短期、长期记忆和知识
-CREATE TABLE `memory_store` (
+CREATE TABLE IF NOT EXISTS `memory_store` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '记忆ID',
     `conversation_id` BIGINT NOT NULL COMMENT '会话ID',
     `memory_type` VARCHAR(20) NOT NULL COMMENT '记忆类型：short_term/long_term/episodic/semantic',
@@ -61,7 +61,7 @@ CREATE TABLE `memory_store` (
 
 -- 3. 知识图谱实体表 (knowledge_graph)
 -- 功能: 存储知识图谱中的实体信息
-CREATE TABLE `knowledge_graph` (
+CREATE TABLE IF NOT EXISTS `knowledge_graph` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '实体ID',
     `user_id` BIGINT NOT NULL COMMENT '用户ID',
     `entity_type` VARCHAR(50) NOT NULL COMMENT '实体类型：person/product/order/concept',
@@ -79,7 +79,7 @@ CREATE TABLE `knowledge_graph` (
 
 -- 4. 知识图谱关系表 (knowledge_relation)
 -- 功能: 存储知识图谱中实体间的关系
-CREATE TABLE `knowledge_relation` (
+CREATE TABLE IF NOT EXISTS `knowledge_relation` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '关系ID',
     `from_entity_id` BIGINT NOT NULL COMMENT '起始实体ID',
     `to_entity_id` BIGINT NOT NULL COMMENT '目标实体ID',

@@ -41,7 +41,7 @@ class KnowledgeGraph(Base):
                        onupdate=func.now(), comment="更新时间")
     
     # 关系映射
-    user = relationship("User", back_populates="knowledge_entities")
+    # user = relationship("User", back_populates="knowledge_entities")
     outgoing_relations = relationship("KnowledgeRelation", 
                                     foreign_keys="KnowledgeRelation.from_entity_id",
                                     back_populates="from_entity",
