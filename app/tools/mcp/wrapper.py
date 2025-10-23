@@ -98,7 +98,7 @@ class MCPToolWrapper(AgentTool):
         
         # 如果没有参数，创建一个空的 Schema
         if not fields:
-            fields["_dummy"] = (str, Field(default="", description="无参数"))
+            fields["dummy"] = (str, Field(default="", description="无参数"))
         
         # 动态创建 Pydantic 模型
         schema_name = f"{self._format_tool_name(mcp_tool.get('name', 'Tool'))}Input"
@@ -135,7 +135,7 @@ class MCPToolWrapper(AgentTool):
             工具执行结果
         """
         # 移除 dummy 参数（如果存在）
-        kwargs.pop("_dummy", None)
+        kwargs.pop("dummy", None)
         
         try:
             logger.info(

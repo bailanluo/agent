@@ -13,7 +13,7 @@ from app.schemas.base import SuccessResponse
 from app.schemas.message import MessageSend, ChatResponse, MessageResponse, ExecuteRequest, ExecuteResponse, StreamResponse
 from app.services.conversation_service import ConversationService
 from app.services.message_service import MessageService
-from app.core.memory.context_builder import ContextBuilder
+# from app.core.memory.context_builder import ContextBuilder  # 暂时禁用
 from app.core.agent.simple_agent import SimpleAgent
 from app.core.agent.tool_agent import ToolAgent  # ⭐ LangGraph Agent
 from app.core.llm.base import BaseLLM
@@ -32,7 +32,7 @@ router = APIRouter(prefix="/chat", tags=["对话"])
 
 # ⭐ 注册所有工具（自定义 + MCP，启动时执行一次）
 try:
-    register_all_tools(enable_mcp=True)  # 启用 MCP 工具自动加载
+    register_all_tools(enable_mcp=False)  # 暂时禁用 MCP 工具
     logger.info(f"所有工具已注册到对话接口，共 {len(tool_manager)} 个工具")
 except Exception as e:
     logger.warning("工具注册失败", error=str(e))
@@ -86,8 +86,16 @@ async def send_message(
     system_prompt = config.get("prompts.system", "你是一个智能助手。")
     recent_messages = msg_service.get_recent_messages(request.conversation_id, limit=20)
     
-    builder = ContextBuilder(system_prompt)
-    llm_messages = builder.build_messages(recent_messages)
+    # 暂时简化处理，直接构建消息列表
+    llm_messages = []
+    if system_prompt:
+        llm_messages.append({"role": "system", "content": system_prompt})
+    
+    for msg in recent_messages:
+        llm_messages.append({
+            "role": msg.role,
+            "content": msg.content
+        })
     
     # 调用 ToolAgent（LangGraph）⭐
     agent = ToolAgent(llm, tool_manager)
@@ -170,8 +178,16 @@ async def send_message_stream(
     system_prompt = config.get("prompts.system", "你是一个智能助手。")
     recent_messages = msg_service.get_recent_messages(request.conversation_id, limit=20)
     
-    builder = ContextBuilder(system_prompt)
-    llm_messages = builder.build_messages(recent_messages)
+    # 暂时简化处理，直接构建消息列表
+    llm_messages = []
+    if system_prompt:
+        llm_messages.append({"role": "system", "content": system_prompt})
+    
+    for msg in recent_messages:
+        llm_messages.append({
+            "role": msg.role,
+            "content": msg.content
+        })
     
     # 流式生成函数
     async def generate():
