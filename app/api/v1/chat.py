@@ -32,7 +32,7 @@ router = APIRouter(prefix="/chat", tags=["对话"])
 
 # ⭐ 注册所有工具（自定义 + MCP，启动时执行一次）
 try:
-    register_all_tools(enable_mcp=False)  # 暂时禁用 MCP 工具
+    register_all_tools(enable_mcp=True)  # 重新启用 MCP 工具
     logger.info(f"所有工具已注册到对话接口，共 {len(tool_manager)} 个工具")
 except Exception as e:
     logger.warning("工具注册失败", error=str(e))
