@@ -1,5 +1,8 @@
 """
-反思服务层 - 封装反思业务逻辑
+反思服务层 - 已废弃
+
+⚠️ 注意：此服务已废弃，反思功能已完全集成到ExecutorAgent中。
+请直接使用ExecutorAgent的execute_with_reflection方法。
 
 功能：
 - 封装反思业务逻辑
@@ -8,6 +11,7 @@
 - 提供统一的反思接口
 """
 
+import warnings
 from typing import List, Dict, Any, Optional, AsyncGenerator
 from datetime import datetime
 from sqlalchemy.orm import Session
@@ -28,7 +32,10 @@ logger = get_logger(__name__)
 
 class ReflectionService:
     """
-    反思服务
+    反思服务 - 已废弃
+    
+    ⚠️ 注意：此服务已废弃，反思功能已完全集成到ExecutorAgent中。
+    请直接使用ExecutorAgent的execute_with_reflection方法。
     
     功能：
     - 封装反思业务逻辑
@@ -39,13 +46,22 @@ class ReflectionService:
     
     def __init__(self, db: Session, llm: BaseLLM, tool_manager: Optional[ToolManager] = None):
         """
-        初始化反思服务
+        初始化反思服务 - 已废弃
+        
+        ⚠️ 注意：此服务已废弃，请直接使用ExecutorAgent的execute_with_reflection方法。
         
         参数:
             db: 数据库会话
             llm: LLM实例
             tool_manager: 工具管理器（可选）
         """
+        # 发出废弃警告
+        warnings.warn(
+            "ReflectionService已废弃，请直接使用ExecutorAgent的execute_with_reflection方法",
+            DeprecationWarning,
+            stacklevel=2
+        )
+        
         self.db = db
         self.llm = llm
         self.tool_manager = tool_manager or ToolManager()
@@ -65,7 +81,7 @@ class ReflectionService:
         # 反思历史记录（内存中，实际应该存储到数据库）
         self.reflection_history: List[ReflectionHistory] = []
         
-        self.logger.info("ReflectionService 初始化成功")
+        self.logger.warning("ReflectionService 已废弃，请使用ExecutorAgent")
 
     async def execute_with_reflection(self,
                                     task: str,

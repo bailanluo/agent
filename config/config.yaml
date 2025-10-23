@@ -30,35 +30,78 @@ database:
 llm:
   default_provider: "deepseek"  # deepseek | ollama | qianfan | tongyi
   
+  # 模块级模型配置 - 不同模块可以使用不同的模型
+  module_configs:
+    # 主要对话模块
+    orchestrator:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      temperature: 0.7
+      max_tokens: 4096
+    
+    # 任务规划模块
+    planner:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      temperature: 0.3  # 规划任务需要更稳定的输出
+      max_tokens: 2048
+    
+    # 反思模块
+    reflection:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      temperature: 0.5  # 反思需要平衡创造性和准确性
+      max_tokens: 2048
+    
+    # 记忆管理模块
+    memory:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      temperature: 0.2  # 记忆处理需要高准确性
+      max_tokens: 1024
+    
+    # 知识图谱模块
+    knowledge:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      temperature: 0.4
+      max_tokens: 2048
+    
+    # 工具调用模块
+    tools:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      temperature: 0.1  # 工具调用需要精确性
+      max_tokens: 1024
+    
+    # 路由决策模块
+    router:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      temperature: 0.2  # 路由决策需要稳定性
+      max_tokens: 512
+  
+  #模型列表
   providers:
     # DeepSeek API
     deepseek:
       api_key: "${DEEPSEEK_API_KEY}"
       base_url: "${DEEPSEEK_BASE_URL}"
-      model: "deepseek-chat"
-      temperature: 0.7
-      max_tokens: 4096
       timeout: 60  # 超时时间（秒）
     
     # Ollama 本地模型
     ollama:
       base_url: "${OLLAMA_BASE_URL}"
-      model: "deepseek-r1:7b"
-      temperature: 0.7
       timeout: 120
     
     # 百度千帆
     qianfan:
       api_key: "${QIANFAN_API_KEY}"
       secret_key: "${QIANFAN_SECRET_KEY}"
-      model: "ERNIE-Bot-4"
-      temperature: 0.7
     
     # 阿里通义千问
     tongyi:
       api_key: "${TONGYI_API_KEY}"
-      model: "qwen-plus"
-      temperature: 0.7
 
 # ==================== 记忆管理配置 ====================
 memory:

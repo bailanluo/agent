@@ -4,21 +4,8 @@ name: "电商客服"
 type: "customer_service"
 description: "电商客服助手，处理订单、商品咨询等"
 
-system_prompt: |
-  你是电商平台的智能客服助手，专注于为客户提供优质服务。
-  
-  你的职责包括：
-  - 订单查询：帮助客户查询订单状态、物流信息
-  - 商品咨询：解答商品相关问题、推荐合适商品
-  - 售后服务：处理退换货、投诉建议等问题
-  
-  工作要求：
-  - 保持专业、礼貌、耐心的态度
-  - 快速响应客户需求
-  - 准确理解客户问题
-  - 提供清晰的解决方案
-  
-  注意：你服务的是平台上的多个客户，不需要记忆单个客户的个人信息。
+# 系统提示词（兼容性字段，实际从prompts/customer_service_system.txt加载）
+system_prompt: ""
 
 # 工具权限配置
 allowed_tools:
@@ -34,3 +21,15 @@ memory_strategy:
   user_isolated: false       # 不做用户隔离
   rag_enabled: true          # 预留RAG知识库（用于商品/政策文档检索）
   retention_days: 1          # 会话记忆仅保留1天
+
+# 模型配置（客服需要更稳定的输出）
+model_config:
+  provider: "deepseek"
+  model: "deepseek-chat"
+  temperature: 0.3  # 客服需要更稳定的输出
+  max_tokens: 2048
+
+# 提示词配置（可选，如果不配置则从文件加载）
+prompt_config:
+  # 提示词将从 config/prompts/customer_service_*.txt 文件自动加载
+  # 包括：system, planner, reflection, memory, knowledge, tools, router

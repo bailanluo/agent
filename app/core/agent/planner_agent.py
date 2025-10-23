@@ -9,6 +9,7 @@ from typing import Dict, Any, Optional, AsyncGenerator, List, Union, Iterator
 from datetime import datetime
 
 from app.core.agent.base import BaseAgent
+from app.core.llm.base import BaseLLM
 from app.core.planning.task_decomposer import TaskDecomposer
 from app.core.planning.workflow_engine import WorkflowEngine
 from app.core.planning.schemas import TaskPlan, ExecutionResult
@@ -30,16 +31,17 @@ class PlannerAgent(BaseAgent):
     - 支持流式执行进度反馈
     """
     
-    def __init__(self, task_dao: TaskDAO, tool_manager: ToolManager, llm_model: str = "deepseek-chat"):
+    def __init__(self, task_dao: TaskDAO, tool_manager: ToolManager, llm: Optional[BaseLLM] = None, llm_model: str = "deepseek-chat"):
         """
         初始化规划Agent
         
         参数:
             task_dao: 任务数据访问对象
             tool_manager: 工具管理器
-            llm_model: LLM模型名称
+            llm: LLM实例（可选，用于直接LLM调用）
+            llm_model: LLM模型名称（用于TaskDecomposer）
         """
-        super().__init__()
+        super().__init__(llm)
         self.task_dao = task_dao
         self.tool_manager = tool_manager
         self.decomposer = TaskDecomposer(llm_model)
