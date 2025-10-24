@@ -63,8 +63,10 @@ async function loadConversations() {
         const response = await fetch(`/api/v1/conversations?user_id=${userId}&limit=50`);
         const result = await response.json();
         
-        if (result.code === 0) {
+        if (result.code === 0 && result.data) {
             renderConversationList(result.data);
+        } else {
+            console.error('加载会话列表失败:', result.message || '未知错误');
         }
     } catch (error) {
         console.error('加载会话列表失败:', error);
@@ -81,8 +83,13 @@ function renderConversationList(conversations) {
     conversationList.innerHTML = conversations.map(conv => `
         <div class="conversation-item ${conv.id === currentConversationId ? 'active' : ''}" 
              data-id="${conv.id}">
+            <div class="conversation-content">
             <div class="title">${escapeHtml(conv.title)}</div>
             <div class="time">${formatTime(conv.updated_at)}</div>
+            </div>
+            <div class="conversation-actions">
+                <button class="btn-delete" onclick="deleteConversation(${conv.id})" title="删除会话">×</button>
+            </div>
         </div>
     `).join('');
     
@@ -105,13 +112,16 @@ async function createNewConversation() {
         });
         
         const result = await response.json();
-        if (result.code === 0) {
+        if (result.code === 0 && result.data) {
             const newConv = result.data;
             currentConversationId = newConv.id;
             loadConversations();
             clearMessages();
             sendBtn.disabled = false;
             messageInput.focus();
+        } else {
+            console.error('创建会话失败:', result.message || '未知错误');
+            alert('创建会话失败: ' + (result.message || '未知错误'));
         }
     } catch (error) {
         console.error('创建会话失败:', error);
@@ -137,7 +147,7 @@ async function loadConversation(conversationId) {
         const response = await fetch(`/api/v1/messages?conversation_id=${conversationId}&limit=50`);
         const result = await response.json();
         
-        if (result.code === 0 && result.data.length > 0) {
+        if (result.code === 0 && result.data && result.data.length > 0) {
             // 显示历史消息
             result.data.forEach(msg => {
                 addMessage(msg.role, msg.content);
@@ -197,12 +207,12 @@ async function sendMessageNormal(content) {
     });
     
     const result = await response.json();
-    if (result.code === 0) {
+    if (result.code === 0 && result.data) {
         const assistantContent = result.data.assistant_message.content;
         addMessage('assistant', assistantContent);
         loadConversations(); // 刷新会话列表
     } else {
-        throw new Error(result.message);
+        throw new Error(result.message || '发送消息失败');
     }
 }
 
@@ -299,6 +309,44 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+// 删除会话
+async function deleteConversation(conversationId) {
+    // 验证 conversationId 是否有效
+    if (!conversationId || conversationId === undefined || conversationId === null) {
+        alert('无效的会话ID，无法删除');
+        return;
+    }
+
+    if (!confirm('确定要删除这个会话吗？删除后无法恢复。')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/v1/conversations/${conversationId}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        if (result.code === 0) {
+            // 如果删除的是当前会话，清空当前会话
+            if (conversationId === currentConversationId) {
+                currentConversationId = null;
+                clearMessages();
+                sendBtn.disabled = true;
+            }
+            
+            // 重新加载会话列表
+            loadConversations();
+            alert('会话删除成功');
+        } else {
+            alert('删除会话失败: ' + (result.message || '未知错误'));
+        }
+    } catch (error) {
+        console.error('删除会话失败:', error);
+        alert('删除会话失败');
+    }
 }
 
 function formatTime(dateString) {

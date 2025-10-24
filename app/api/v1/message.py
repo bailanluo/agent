@@ -50,5 +50,14 @@ async def get_messages(
         message_count=len(messages)
     )
     
-    return SuccessResponse(data=messages)
+    # 转换为响应格式
+    response_data = [
+        MessageResponse.model_validate(msg)
+        for msg in messages
+    ]
+    
+    return SuccessResponse.create(
+        data=response_data,
+        message="查询成功"
+    )
 
