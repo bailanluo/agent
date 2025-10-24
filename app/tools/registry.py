@@ -8,9 +8,9 @@
 from typing import List
 
 from app.tools.manager import tool_manager
-from app.tools.database.mysql_tool import MySQLQueryTool
 from app.core.mcp.loader import create_mcp_tools
 from app.tools.base import AgentTool
+from app.tools.powershell.powershell_tool import PowerShellTool
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -24,8 +24,8 @@ def register_custom_tools() -> List[AgentTool]:
         List[AgentTool]: 自定义工具列表
     """
     custom_tools = [
-        # 数据库工具
-        MySQLQueryTool(),
+        # PowerShell 工具
+        PowerShellTool(),
         
         # 在这里添加更多自定义工具
         # FileReadTool(),

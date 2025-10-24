@@ -31,3 +31,7 @@ model_config:
 prompt_config:
   # 提示词将从 config/prompts/general_*.txt 文件自动加载
   # 包括：system, planner, reflection, memory, knowledge, tools, router
+
+# 安全配置
+security_config:
+  powershell_mode: "restricted"  # 限制危险命令

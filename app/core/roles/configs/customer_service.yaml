@@ -9,7 +9,6 @@ system_prompt: ""
 
 # 工具权限配置
 allowed_tools:
-  - "mysql_query"    # 允许查询订单数据库
   - "web_search"     # 允许搜索商品信息
   # 不允许使用文件操作、代码执行等敏感工具
 
@@ -33,3 +32,7 @@ model_config:
 prompt_config:
   # 提示词将从 config/prompts/customer_service_*.txt 文件自动加载
   # 包括：system, planner, reflection, memory, knowledge, tools, router
+
+# 安全配置
+security_config:
+  powershell_whitelist: []  # 空白名单，客服不允许执行任何 PowerShell 命令

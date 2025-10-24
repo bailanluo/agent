@@ -56,6 +56,16 @@ class PromptConfig(BaseModel):
     router: str = Field("", description="路由模块提示词")
 
 
+class SecurityConfig(BaseModel):
+    """
+    安全配置
+    
+    定义角色的安全策略
+    """
+    powershell_whitelist: List[str] = Field(default_factory=list, description="PowerShell 命令白名单")
+    powershell_mode: str = Field("restricted", description="PowerShell 安全模式：restricted（限制危险命令）或 whitelist（仅白名单）")
+
+
 class RoleConfig(BaseModel):
     """
     角色配置
@@ -72,6 +82,7 @@ class RoleConfig(BaseModel):
     # 新增配置
     model_config: Optional[ModelConfig] = Field(None, description="模型配置")
     prompt_config: Optional[PromptConfig] = Field(None, description="提示词配置")
+    security_config: Optional[SecurityConfig] = Field(None, description="安全配置")
     
     @classmethod
     def from_yaml(cls, yaml_path: str) -> "RoleConfig":
