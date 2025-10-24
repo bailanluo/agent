@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from app.api.v1 import health, conversation, chat, message, general, customer_service
+from app.api.v1 import config as config_api
 from app.middleware.logging_middleware import LoggingMiddleware
 from app.middleware.error_handler import global_exception_handler
 from app.models.database import close_database
@@ -86,6 +87,9 @@ app.include_router(message.router, prefix="/api/v1")
 # 角色专属API路由
 app.include_router(general.router, prefix="/api/v1")
 app.include_router(customer_service.router, prefix="/api/v1")
+
+# 配置管理API路由
+app.include_router(config_api.router, prefix="/api/v1")
 
 # 挂载静态文件
 app.mount("/static", StaticFiles(directory="web/static"), name="static")
