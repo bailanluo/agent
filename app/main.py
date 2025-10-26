@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.api.v1 import health, conversation, chat, message, general, customer_service
+from app.api.v1 import health, conversation, chat, message, general, customer_service, audio
 from app.api.v1 import config as config_api
 from app.middleware.logging_middleware import LoggingMiddleware
 from app.middleware.error_handler import global_exception_handler
@@ -83,6 +83,7 @@ app.include_router(health.router, prefix="")
 app.include_router(conversation.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
 app.include_router(message.router, prefix="/api/v1")
+app.include_router(audio.router, prefix="/api/v1")
 
 # 角色专属API路由
 app.include_router(general.router, prefix="/api/v1")

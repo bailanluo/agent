@@ -22,6 +22,19 @@ class MessageSend(BaseModel):
     content: str = Field(..., min_length=1, description="消息内容")
 
 
+class VoiceTextRequest(BaseModel):
+    """
+    语音识别文本请求 Schema
+    
+    字段:
+        text (str): 口语化文本
+        conversation_id (int): 会话ID
+    """
+    
+    text: str = Field(..., min_length=1, description="口语化文本")
+    conversation_id: int = Field(..., description="会话ID")
+
+
 class MessageResponse(BaseModel):
     """
     消息响应 Schema

@@ -98,6 +98,13 @@ llm:
     qianfan:
       api_key: "${QIANFAN_API_KEY}"
       secret_key: "${QIANFAN_SECRET_KEY}"
+  
+  # 语音服务配置
+  audio:
+    provider: "qianfan"  # qianfan | openai | azure
+    qianfan:
+      api_key: "${QIANFAN_API_KEY}"
+      secret_key: "${QIANFAN_SECRET_KEY}"
     
     # 阿里通义千问
     tongyi:
